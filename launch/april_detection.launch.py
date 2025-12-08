@@ -91,7 +91,7 @@ def generate_launch_description():
         name='apriltag_node',
         namespace="",
         remappings=[
-            ('image_rect', 'image_raw'),
+            ('image_rect', 'image_rect'),
             ('camera_info', 'camera_info'),
         ],
         parameters=[
