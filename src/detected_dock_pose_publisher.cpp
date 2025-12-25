@@ -72,6 +72,9 @@ public:
     child_frame_ = this->get_parameter("child_frame").as_string();
     double publish_rate = this->get_parameter("publish_rate").as_double();
 
+    family_ = "tag36h11:";
+    current_id_ = 0;
+
     // Create a subscriber for april tag detection
     sub_tag = this->create_subscription<apriltag_msgs::msg::AprilTagDetectionArray>(
             "/camera/detections", rclcpp::QoS(1),
@@ -104,6 +107,10 @@ private:
       is_detected_ = false;
     }
     else {
+      if (msg_tag->detections[0].id != current_id_) {
+        child_frame_ = family_ + std::to_string(msg_tag->detections[0].id);
+        current_id_ = msg_tag->detections[0].id;
+      }
       is_detected_ = true;
     }
   }
@@ -144,7 +151,7 @@ private:
       dock_pose.pose.orientation = transform.transform.rotation;
 
       // Publish the dock pose for the navigation system to use
-      dock_pose_pub_->publish(dock_pose);
+      dock_pose_pub_->publish(dock_pose);      
     }
     catch (const tf2::TransformException & ex) {
       // If we can't get the transform, log it at debug level to avoid spamming
@@ -156,6 +163,9 @@ private:
   // Frame names from parameters
   std::string parent_frame_; ///< Name of the camera frame
   std::string child_frame_;  ///< Name of the AprilTag frame
+  std::string family_;
+
+  int current_id_;
   bool is_detected_;
 
   // ROS infrastructure

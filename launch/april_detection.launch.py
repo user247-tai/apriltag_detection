@@ -61,7 +61,7 @@ def generate_launch_description():
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         name='use_sim_time',
-        default_value='false',
+        default_value='true',
         description='Use simulation (Gazebo) clock if true'
     )
 
@@ -72,7 +72,7 @@ def generate_launch_description():
         name='rectify_node',
         namespace="",
         remappings=[
-            ('image', 'image_raw'),
+            ('image', '/camera/image_raw'),
             ('image_rect', 'image_rect'),
         ],
         parameters=[{
@@ -92,7 +92,7 @@ def generate_launch_description():
         namespace="",
         remappings=[
             ('image_rect', 'image_rect'),
-            ('camera_info', 'camera_info'),
+            ('camera_info', '/camera/camera_info'),
         ],
         parameters=[
             apriltag_config_file,
@@ -120,7 +120,7 @@ def generate_launch_description():
         executable='detected_dock_pose_publisher',
         parameters=[{
             'use_sim_time': use_sim_time,
-            'parent_frame': 'back_camera_optical_frame',
+            'parent_frame': 'camera_link_optical',
             'child_frame': [tag_family, TextSubstitution(text=':'), tag_id],
             'publish_rate': 10.0
         }],
